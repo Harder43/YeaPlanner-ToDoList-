@@ -1,12 +1,12 @@
-import { selectors, renderTasks, initObserver } from './ui.js'
 import { addTask } from './tasks.js'
-import { bindFilterEvents } from './filters.js'
+import { renderTasks, bindListEvents, selectors } from './ui.js'
+import { getCurrentFilter, setCurrentFilter } from './filters.js'
 
 const modal = document.getElementById('modal')
 const modalClose = document.getElementById('modal-close')
 
-const showModal = () => (modal.style.display = 'flex')
-const closeModal = () => (modal.style.display = 'none')
+const openModal = () => modal.classList.add('modal--open')
+const closeModal = () => modal.classList.remove('modal--open')
 
 modalClose.addEventListener('click', closeModal)
 modal.addEventListener('click', e => {
@@ -18,22 +18,33 @@ const input = form.elements['title']
 const activeCheckbox = document.querySelector('[data-js-active-only]')
 const completedCheckbox = document.querySelector('[data-js-completed-only]')
 
+activeCheckbox.addEventListener('change', () => {
+  if (activeCheckbox.checked) {
+    completedCheckbox.checked = false
+    setCurrentFilter('active')
+  } else setCurrentFilter('all')
+  renderTasks()
+})
+
+completedCheckbox.addEventListener('change', () => {
+  if (completedCheckbox.checked) {
+    activeCheckbox.checked = false
+    setCurrentFilter('completed')
+  } else setCurrentFilter('all')
+  renderTasks()
+})
+
 form.addEventListener('submit', e => {
   e.preventDefault()
-
   const title = input.value.trim()
-
   if (!title) {
-    showModal()
+    openModal()
     return
   }
-
   addTask(title)
   input.value = ''
   renderTasks()
 })
 
-bindFilterEvents(activeCheckbox, completedCheckbox, renderTasks)
-initObserver()
-
 renderTasks()
+bindListEvents()

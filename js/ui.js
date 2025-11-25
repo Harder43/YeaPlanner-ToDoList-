@@ -1,5 +1,5 @@
-import { tasks, toggleTask, removeTask, updateTask, getStats } from './tasks.js'
-import { applyFilter, currentFilter } from './filters.js'
+import { toggleTask, removeTask, updateTask, getStats } from './tasks.js'
+import { applyFilter } from './filters.js'
 
 export const selectors = {
   listSection: document.querySelector('.task-list-section'),
@@ -16,82 +16,76 @@ export const updateStats = () => {
   selectors.completedEl.textContent = `${stats.completed} из ${stats.total}`
 }
 
-export const renderTasks = (filter = currentFilter) => {
-  const filteredTasks = applyFilter(filter)
+export const renderTasks = () => {
+  const filteredTasks = applyFilter()
+  selectors.listEl.innerHTML = ''
 
   if (filteredTasks.length === 0) {
     selectors.listSection.hidden = true
     selectors.emptySection.hidden = false
-    updateStats()
-    return
   } else {
     selectors.listSection.hidden = false
     selectors.emptySection.hidden = true
+
+    filteredTasks.forEach(task => {
+      const clone = selectors.template.content.cloneNode(true)
+      const li = clone.querySelector('li')
+      li.dataset.id = task.id
+      li.querySelector('[data-js-text]').textContent = task.title
+      li.querySelector('[data-js-status]').checked = task.completed
+      selectors.listEl.appendChild(clone)
+    })
   }
 
-  selectors.listEl.innerHTML = ''
+  updateStats()
+}
 
-  filteredTasks.map(task => {
-    const clone = selectors.template.content.cloneNode(true)
-    const li = clone.querySelector('li')
-    li.dataset.id = task.id
+export const bindListEvents = () => {
+  selectors.listEl.addEventListener('click', e => {
+    const li = e.target.closest('li')
+    if (!li) return
+    const id = li.dataset.id
 
-    const textEl = clone.querySelector('[data-js-text]')
-    textEl.textContent = task.title
-
-    const statusCheckbox = clone.querySelector('[data-js-status]')
-    statusCheckbox.checked = task.completed
-
-    statusCheckbox.addEventListener('change', () => {
-      toggleTask(task.id)
-      renderTasks(filter)
-    })
-
-    clone.querySelector('[data-js-delete]').addEventListener('click', () => {
-      removeTask(task.id)
-      renderTasks(filter)
-    })
-
-    const editBtn = clone.querySelector('[data-js-edit]')
-    const saveBtn = clone.querySelector('[data-js-save]')
-    const cancelBtn = clone.querySelector('[data-js-cancel]')
-
-    editBtn.addEventListener('click', () => {
+    if (e.target.closest('[data-js-delete]')) {
+      removeTask(id)
+      renderTasks()
+    } else if (e.target.closest('[data-js-edit]')) {
+      const textEl = li.querySelector('[data-js-text]')
+      const editBtn = li.querySelector('[data-js-edit]')
+      const saveBtn = li.querySelector('[data-js-save]')
+      const cancelBtn = li.querySelector('[data-js-cancel]')
       textEl.contentEditable = true
       textEl.focus()
       editBtn.hidden = true
       saveBtn.hidden = false
       cancelBtn.hidden = false
-    })
-
-    saveBtn.addEventListener('click', () => {
+    } else if (e.target.closest('[data-js-save]')) {
+      const textEl = li.querySelector('[data-js-text]')
       const newTitle = textEl.textContent.trim()
-      if (newTitle) updateTask(task.id, newTitle)
+      if (newTitle) updateTask(id, newTitle)
       textEl.contentEditable = false
-      editBtn.hidden = false
-      saveBtn.hidden = true
-      cancelBtn.hidden = true
-      renderTasks(filter)
-    })
-
-    cancelBtn.addEventListener('click', () => {
-      textEl.textContent = task.title
+      li.querySelector('[data-js-edit]').hidden = false
+      li.querySelector('[data-js-save]').hidden = true
+      li.querySelector('[data-js-cancel]').hidden = true
+      renderTasks()
+    } else if (e.target.closest('[data-js-cancel]')) {
+      const textEl = li.querySelector('[data-js-text]')
+      const originalTask = applyFilter().find(t => t.id === id)
+      if (originalTask) textEl.textContent = originalTask.title
       textEl.contentEditable = false
-      editBtn.hidden = false
-      saveBtn.hidden = true
-      cancelBtn.hidden = true
-    })
-
-    selectors.listEl.appendChild(clone)
+      li.querySelector('[data-js-edit]').hidden = false
+      li.querySelector('[data-js-save]').hidden = true
+      li.querySelector('[data-js-cancel]').hidden = true
+    }
   })
 
-  updateStats()
-}
-
-export const initObserver = () => {
-  const observer = new MutationObserver(() => {
-    updateStats()
+  selectors.listEl.addEventListener('change', e => {
+    const li = e.target.closest('li')
+    if (!li) return
+    const id = li.dataset.id
+    if (e.target.matches('[data-js-status]')) {
+      toggleTask(id)
+      renderTasks()
+    }
   })
-
-  observer.observe(selectors.listEl, { childList: true, subtree: true })
 }

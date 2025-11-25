@@ -1,6 +1,7 @@
 import { saveTasks, loadTasks } from './storage.js'
 
 export let tasks = loadTasks()
+export const getTasks = () => [...tasks]
 
 export const addTask = title => {
   const task = { id: Date.now().toString(), title, completed: false }

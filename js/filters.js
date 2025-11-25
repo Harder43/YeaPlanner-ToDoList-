@@ -1,37 +1,38 @@
-import { getStats, tasks } from './tasks.js'
+import { getStats, tasks, getTasks } from './tasks.js'
+import { renderTasks } from './ui.js'
 
 export let currentFilter = 'all'
+export const getCurrentFilter = () => currentFilter
+export const setCurrentFilter = value => {
+  currentFilter = value
+}
 
-export const applyFilter = filter => {
-  currentFilter = filter
-  switch (filter) {
+export const applyFilter = () => {
+  switch (currentFilter) {
     case 'active':
       return tasks.filter(t => !t.completed)
     case 'completed':
       return tasks.filter(t => t.completed)
     default:
-      return tasks
+      return [...tasks]
   }
 }
 
-export const bindFilterEvents = (activeCheckbox, completedCheckbox, renderTasks) => {
+export const bindFilterEvents = (activeCheckbox, completedCheckbox) => {
+  const updateFilter = filterName => {
+    setCurrentFilter(filterName)
+
+    if (filterName === 'active') completedCheckbox.checked = false
+    if (filterName === 'completed') activeCheckbox.checked = false
+
+    renderTasks()
+  }
+
   activeCheckbox.addEventListener('change', () => {
-    if (activeCheckbox.checked) {
-      completedCheckbox.checked = false
-      currentFilter = 'active'
-    } else {
-      currentFilter = 'all'
-    }
-    renderTasks(currentFilter)
+    updateFilter(activeCheckbox.checked ? 'active' : 'all')
   })
 
   completedCheckbox.addEventListener('change', () => {
-    if (completedCheckbox.checked) {
-      activeCheckbox.checked = false
-      currentFilter = 'completed'
-    } else {
-      currentFilter = 'all'
-    }
-    renderTasks(currentFilter)
+    updateFilter(completedCheckbox.checked ? 'completed' : 'all')
   })
 }
