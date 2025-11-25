@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YeaPlanner</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <img class="app-header__logo" src="/assets/icons/logo.svg" alt="rocket logo" />
+    </header>
+
+    <main class="main">
+      <section class="todo-form-section container">
+        <form class="todo-form" name="todo-form">
+          <input class="todo-form__input" type="text" name="title" placeholder="Введите новую задачу" />
+
+          <button class="todo-form__submit-btn" title="Добавить задачу">
+            Создать
+            <svg
+              class="icon plus-circle"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M7.98373 1.45158C9.27565 1.45158 10.5386 1.83468 11.6128 2.55244C12.687 3.27019 13.5242 4.29037 14.0186 5.48395C14.513 6.67754 14.6424 7.99092 14.3903 9.25802C14.1383 10.5251 13.5161 11.689 12.6026 12.6026C11.6891 13.5161 10.5252 14.1382 9.25807 14.3903C7.99097 14.6423 6.67759 14.5129 5.484 14.0185C4.29042 13.5241 3.27025 12.6869 2.55249 11.6127C1.83473 10.5385 1.45163 9.2756 1.45163 7.98368C1.45832 6.25332 2.14867 4.59574 3.37223 3.37218C4.59579 2.14862 6.25337 1.45827 7.98373 1.45158ZM7.98373 5.77648e-06C6.40611 0.00645971 4.86578 0.480174 3.55717 1.36134C2.24857 2.24252 1.23037 3.49164 0.631106 4.95102C0.031846 6.4104 -0.121605 8.01461 0.190125 9.56114C0.501855 11.1077 1.26479 12.5272 2.38262 13.6404C3.50044 14.7537 4.92304 15.5108 6.47082 15.8162C8.01861 16.1217 9.62218 15.9617 11.0791 15.3564C12.536 14.7512 13.781 13.7279 14.6568 12.4158C15.5326 11.1036 16 9.5613 16.0001 7.98368C16.0001 6.93249 15.7925 5.89165 15.3892 4.92089C14.986 3.95014 14.395 3.06857 13.6502 2.32679C12.9053 1.58501 12.0214 0.997618 11.049 0.598327C10.0766 0.199035 9.0349 -0.00429452 7.98373 5.77648e-06Z" />
+              <path
+                d="M11.707 7.38127H8.4954V4.16966H7.41397V7.38127H4.19873V8.4627H7.41397V11.6743H8.4954V8.4627H11.707V7.38127Z" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="stats-section container">
+        <div class="stats-row">
+          <p class="stats-section__total">Всего задач: <span data-js-total>0</span></p>
+          <p class="stats-section__completed">Выполнено: <span data-js-completed>0 из 0</span></p>
+        </div>
+
+        <div class="stats-row">
+          <label class="stats-section__label stats-section__label--active" title="Показать только активные задачи">
+            <p>Активные:</p>
+            <input class="stats-section__checkbox" type="checkbox" name="active-only" data-js-active-only />
+          </label>
+
+          <label
+            class="stats-section__label stats-section__label--completed"
+            title="Показать только завершённые задачи">
+            <p>Выполненные:</p>
+            <input class="stats-section__checkbox" type="checkbox" name="completed-only" data-js-completed-only />
+          </label>
+        </div>
+      </section>
+
+      <section class="task-list-section container" hidden>
+        <ul class="task-list-section__list"></ul>
+      </section>
+
+      <section class="empty-list-section container">
+        <img class="empty-list-section__image" src="./assets/icons/clipboard.png" alt="empty list icon" />
+        <p class="empty-list-section__accent">В вашем списке нет задач.</p>
+        <p class="empty-list-section__text">Создайте задачи для заполнения и организации списка.</p>
+      </section>
+    </main>
+
+    <template id="task-item-template">
+      <li class="task-list-item" data-js-id>
+        <input class="task-list-item__checkbox" type="checkbox" name="completed" title="Статус" data-js-status />
+        <p class="task-list-item__text" tabindex="0" data-js-text></p>
+
+        <div class="task-list-item__actions">
+          <button class="task-list-item__btn task-list-item__btn--edit" title="Редактировать задачу" data-js-edit>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="icon bi bi-pencil-square"
+              viewBox="0 0 16 16">
+              <path
+                d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z" />
+              <path
+                fill-rule="evenodd"
+                d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z" />
+            </svg>
+          </button>
+
+          <button class="task-list-item__btn task-list-item__btn--delete" title="Удалить задачу" data-js-delete>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="icon bi bi-trash3"
+              viewBox="0 0 16 16">
+              <path
+                d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5M11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5.03a.5.5 0 0 1 .47-.53Zm5.058 0a.5.5 0 0 1 .47.53l-.5 8.5a.5.5 0 1 1-.998-.06l.5-8.5a.5.5 0 0 1 .528-.47M8 4.5a.5.5 0 0 1 .5.5v8.5a.5.5 0 0 1-1 0V5a.5.5 0 0 1 .5-.5" />
+            </svg>
+          </button>
+
+          <button class="task-list-item__btn task-list-item__btn--save" title="Сохранить изменения" data-js-save hidden>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="icon bi bi-save2"
+              viewBox="0 0 16 16">
+              <path
+                d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v4.5h2a.5.5 0 0 1 .354.854l-2.5 2.5a.5.5 0 0 1-.708 0l-2.5-2.5A.5.5 0 0 1 5.5 6.5h2V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1z" />
+            </svg>
+          </button>
+
+          <button
+            class="task-list-item__btn task-list-item__btn--cancel"
+            title="Отменить изменения"
+            data-js-cancel
+            hidden>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="icon bi bi-x-lg"
+              viewBox="0 0 16 16">
+              <path
+                d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z" />
+            </svg>
+          </button>
+        </div>
+      </li>
+    </template>
+    <div class="modal" id="modal" style="display: none">
+      <div class="modal__content">
+        <p>Нельзя добавлять пустую задачу!</p>
+        <button id="modal-close">Ок</button>
+      </div>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
